@@ -1,5 +1,6 @@
 import { storage } from './storage';
 import { themeState } from './state';
+import { captionsHideNowBar } from './captions';
 
 const CURSOR_KEY = 'fs-hide-cursor';
 const NOWBAR_KEY = 'fs-hide-nowbar';
@@ -74,7 +75,7 @@ function nowBarHideable(page: HTMLElement): boolean {
 }
 
 function applyClasses(page: HTMLElement): void {
-    page.classList.toggle(FS_NOBAR_CLASS, hideNowBar && nowBarHideable(page));
+    page.classList.toggle(FS_NOBAR_CLASS, (hideNowBar || captionsHideNowBar()) && nowBarHideable(page));
     page.classList.toggle(IDLE_CLASS, idle);
     page.classList.toggle(CURSOR_CLASS, idle && hideCursor);
 }
@@ -153,7 +154,7 @@ function paintToggle(button: HTMLElement, page: HTMLElement): void {
         button.setAttribute('aria-label', label);
         (button as any)._tippy?.setContent(label);
     }
-    const display = nowBarHideable(page) ? '' : 'none';
+    const display = nowBarHideable(page) && !captionsHideNowBar() ? '' : 'none';
     if (button.style.display !== display) {
         button.style.display = display;
         (button as any)._tippy?.hide();

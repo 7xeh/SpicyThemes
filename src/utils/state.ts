@@ -113,6 +113,8 @@ export function resolveWordTrigger(effect: string, trigger: string): WordEffectT
     return meta.defaultTrigger;
 }
 
+export const CAPTION_ANIMATIONS = ['none', 'fade', 'dash', 'rise', 'drop', 'zoom', 'blur', 'type'];
+
 export interface ThemeConfig {
     lyricsStylingEnabled: boolean;
 
@@ -165,6 +167,14 @@ export interface ThemeConfig {
     lineWindowGapMode: string;
     lineWindowEdgeBlur: number;
     lineWindowHoverReveal: boolean;
+    captionModeEnabled: boolean;
+    captionLines: number;
+    captionPosition: string;
+    captionOffset: number;
+    captionAnimation: string;
+    captionAnimMs: number;
+    captionScrim: number;
+    captionHideNowBar: boolean;
     scaleActive: number;
     inactiveLineScale: number;
     focusDuration: number;
@@ -329,6 +339,7 @@ export interface ThemeConfig {
     playerHideLike: boolean;
     playerHideVolume: boolean;
     playerHideViewControls: boolean;
+    playerHideProgress: string;
 
     musicVideoEnabled: boolean;
     musicVideoCompact: boolean;
@@ -413,6 +424,14 @@ export const DEFAULT_THEME: ThemeConfig = {
     lineWindowGapMode: 'hide',
     lineWindowEdgeBlur: 0,
     lineWindowHoverReveal: false,
+    captionModeEnabled: false,
+    captionLines: 1,
+    captionPosition: 'bottom',
+    captionOffset: 8,
+    captionAnimation: 'dash',
+    captionAnimMs: 450,
+    captionScrim: 0.35,
+    captionHideNowBar: true,
     scaleActive: 1.02,
     inactiveLineScale: 1,
     focusDuration: 0.5,
@@ -577,6 +596,7 @@ export const DEFAULT_THEME: ThemeConfig = {
     playerHideLike: false,
     playerHideVolume: false,
     playerHideViewControls: false,
+    playerHideProgress: 'off',
 
     musicVideoEnabled: false,
     musicVideoCompact: false,
@@ -1127,6 +1147,10 @@ const CLAMPS: Partial<Record<keyof ThemeConfig, [number, number]>> = {
     lineWindowUnsungLines: [0, 10],
     lineWindowFadeMs: [0, 1000],
     lineWindowEdgeBlur: [0, 6],
+    captionLines: [1, 3],
+    captionOffset: [0, 40],
+    captionAnimMs: [0, 1500],
+    captionScrim: [0, 1],
     glowIntensity: [0, 15],
     activeGlowIntensity: [0, 15],
     bgGlowIntensity: [0, 30],
@@ -1374,8 +1398,20 @@ function normalizeThemeConfig(config: ThemeConfig): ThemeConfig {
         normalized.eqPosition = 'both';
     }
 
+    if (!['off', 'hover', 'always'].includes(normalized.playerHideProgress)) {
+        normalized.playerHideProgress = 'off';
+    }
+
     if (!['cut', 'fade', 'gradient'].includes(normalized.lineWindowFadeStyle)) {
         normalized.lineWindowFadeStyle = 'fade';
+    }
+
+    if (!['bottom', 'center', 'top'].includes(normalized.captionPosition)) {
+        normalized.captionPosition = 'bottom';
+    }
+
+    if (!CAPTION_ANIMATIONS.includes(normalized.captionAnimation)) {
+        normalized.captionAnimation = 'dash';
     }
 
     if (!['hide', 'line', 'window'].includes(normalized.lineWindowGapMode)) {

@@ -55,7 +55,8 @@ Every setting below lives in the **Customize** tab of the settings modal, groupe
 | Ramp blur with distance | Nearby lines blur gently, distant ones blur fully. |
 | Fade words as they pass | Blurs and fades each word of the active line once it's been sung. |
 | Fade whole words, not syllables | On syllable-synced lyrics, waits until a word's last syllable is sung before fading it, instead of fading each syllable as it passes. |
-| Limit visible lines | Hides everything outside a window around the active line — set how many sung and upcoming lines stay visible. |
+| Limit visible lines | Hides everything outside a window around the active line — set how many sung and upcoming lines stay visible. Unsynced lyrics always stay fully visible. |
+| Caption mode | Replaces the scrolling lyrics wall with captions over the background, one to three lines at a time. Pick the position, edge distance, entrance (fade, dash, rise, drop, zoom, focus blur, typewriter) and its speed, a shade behind the captions, and whether fullscreen hides the Now Playing bar. Unsynced lyrics keep the normal view. |
 
 ## Motion
 

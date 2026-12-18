@@ -240,6 +240,28 @@ export const SCHEMA: FieldDef[] = [
     { id: 'lineWindowEdgeBlur', label: 'Blur edge lines', type: 'slider', section: 'Visible lines', min: 0, max: 6, step: 0.5, unit: 'px', parent: 'lineWindowEnabled', when: (t) => t.lineWindowEnabled, hint: 'Blurs lines more the closer they sit to the edge of the window.', keywords: 'blur edge soft depth falloff' },
     { id: 'lineWindowHoverReveal', label: 'Show all lines on hover', type: 'toggle', section: 'Visible lines', parent: 'lineWindowEnabled', when: (t) => t.lineWindowEnabled, hint: 'Brings every line back while the pointer is over the lyrics, so you can scroll back.', keywords: 'hover reveal mouse show all scroll' },
 
+    { id: 'captionModeEnabled', label: 'Caption mode', type: 'toggle', section: 'Caption mode', hint: 'Drops the scrolling lyrics wall and shows the sung line over the background like video captions. Unsynced lyrics keep the normal view.', keywords: 'caption subtitle youtube cinema one line overlay fullscreen wall' },
+    { id: 'captionLines', label: 'Lines on screen', type: 'slider', section: 'Caption mode', min: 1, max: 3, step: 1, unit: ' lines', parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled, hint: 'The line being sung plus the ones just before it, stacked above.', keywords: 'count previous stack history' },
+    { id: 'captionPosition', label: 'Position', type: 'dropdown', section: 'Caption mode', options: [
+        { value: 'bottom', text: 'Bottom' },
+        { value: 'center', text: 'Center' },
+        { value: 'top', text: 'Top' },
+    ], parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled, keywords: 'bottom center top place anchor' },
+    { id: 'captionOffset', label: 'Edge distance', type: 'slider', section: 'Caption mode', min: 0, max: 40, step: 1, unit: '%', parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled && t.captionPosition !== 'center', hint: 'How far the captions sit from the edge of the screen.', keywords: 'margin offset padding gap edge' },
+    { id: 'captionAnimation', label: 'Entrance', type: 'dropdown', section: 'Caption mode', options: [
+        { value: 'none', text: 'None' },
+        { value: 'fade', text: 'Fade' },
+        { value: 'dash', text: 'Dash' },
+        { value: 'rise', text: 'Rise' },
+        { value: 'drop', text: 'Drop' },
+        { value: 'zoom', text: 'Zoom' },
+        { value: 'blur', text: 'Focus blur' },
+        { value: 'type', text: 'Typewriter' },
+    ], parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled, hint: 'How a new line arrives. Dash slides it in from behind and sends the old line on ahead.', keywords: 'animation entrance fade dash slide rise drop zoom blur typewriter wipe' },
+    { id: 'captionAnimMs', label: 'Entrance speed', type: 'slider', section: 'Caption mode', min: 0, max: 1500, step: 25, unit: 'ms', parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled && t.captionAnimation !== 'none', keywords: 'duration speed time animation' },
+    { id: 'captionScrim', label: 'Shade behind captions', type: 'slider', section: 'Caption mode', min: 0, max: 1, step: 0.05, parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled, hint: 'Darkens the edge the captions sit on so they stay readable over bright backgrounds and videos.', keywords: 'shade scrim dark gradient contrast readable' },
+    { id: 'captionHideNowBar', label: 'Hide Now Playing bar in fullscreen', type: 'toggle', section: 'Caption mode', parent: 'captionModeEnabled', when: (t) => t.captionModeEnabled, hint: 'Gives the captions the whole screen in fullscreen and cinema view.', keywords: 'nowbar fullscreen cinema hide cover full screen' },
+
     { id: 'wordEffect', label: 'Word animation', type: 'dropdown', section: 'Word animation', options: WORD_EFFECT_OPTIONS, hint: 'Animates individual words in the active line. Grouped by feel — Classic is subtle, Energetic is punchy, Smooth is understated, Dimensional uses 3D.', keywords: 'bounce pop wave stamp shake glitch rise sway focus swell flip depth lean animate word' },
     { id: 'wordEffectTrigger', label: 'Fires', type: 'dropdown', section: 'Word animation', options: [
         { value: 'auto', text: 'Recommended for this animation' },
@@ -390,6 +412,11 @@ export const SCHEMA: FieldDef[] = [
     { id: 'playerHideRepeat', label: 'Hide repeat', type: 'toggle', section: 'Hide controls', parent: 'playerStylingEnabled', when: (t) => t.playerStylingEnabled },
     { id: 'playerHideLike', label: 'Hide like (heart)', type: 'toggle', section: 'Hide controls', parent: 'playerStylingEnabled', when: (t) => t.playerStylingEnabled },
     { id: 'playerHideVolume', label: 'Hide volume slider', type: 'toggle', section: 'Hide controls', parent: 'playerStylingEnabled', when: (t) => t.playerStylingEnabled, hint: 'Removes the fullscreen volume capsule. Spotify’s own volume still works.', keywords: 'volume slider capsule sound' },
+    { id: 'playerHideProgress', label: 'Hide progress bar', type: 'dropdown', section: 'Hide controls', options: [
+        { value: 'off', text: 'Never' },
+        { value: 'hover', text: 'Until you point at Spotify' },
+        { value: 'always', text: 'Until you point at the bar' },
+    ], parent: 'playerStylingEnabled', when: (t) => t.playerStylingEnabled, hint: 'Fades the seek bar and times out while the cover and song name stay. In fullscreen it also fades once the mouse goes idle.', keywords: 'progress bar seek timeline playbar time hide hover' },
     { id: 'playerHideViewControls', label: 'Hide top buttons', type: 'toggle', section: 'Hide controls', parent: 'playerStylingEnabled', when: (t) => t.playerStylingEnabled, hint: 'Keeps the compact, translate, video, fullscreen, settings and close buttons invisible until you point at them.', keywords: 'view controls buttons toolbar close settings fullscreen compact translate top bar' },
 
     { id: 'eqEnabled', label: 'Song title equalizer', type: 'toggle', section: 'Equalizer', hint: 'Audio-reactive bars beside the song title in the Now Playing bar.', keywords: 'visualizer spectrum bars audio reactive' },
@@ -1397,6 +1424,7 @@ const CZ_SECTIONS: CzSectionDef[] = [
     { name: 'Blur other lines', master: 'blurUnsung' },
     { name: 'Fade sung words', master: 'blurSungWords' },
     { name: 'Visible lines', master: 'lineWindowEnabled' },
+    { name: 'Caption mode', master: 'captionModeEnabled' },
 
     { name: 'Word animation', desc: 'Animates single words inside the line being sung.' },
     { name: 'Line emphasis', desc: 'How far the active line stands out from the lines around it.' },
@@ -1469,7 +1497,7 @@ const CZ_CATEGORIES: CzCategory[] = [
         label: 'Focus',
         icon: '◎',
         description: 'Draw the eye to the line being sung by softening or hiding the rest.',
-        sections: ['Blur other lines', 'Fade sung words', 'Visible lines'],
+        sections: ['Blur other lines', 'Fade sung words', 'Visible lines', 'Caption mode'],
     },
     {
         id: 'cz-motion',

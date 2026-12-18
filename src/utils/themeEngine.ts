@@ -7,6 +7,7 @@ import { openExternal } from './tubeAccess';
 import { BG_IMAGE_LAYER_ID, BG_IMAGE_ACTIVE_CLASS, updateBackgroundImage, removeBackgroundImage, bgImageSize, bgImageRepeat, bgImagePosition } from './backgroundImage';
 import { ANIM_BG_LAYER_ID, ANIM_BG_SOLID_CLASS, updateAnimatedBackground, removeAnimatedBackground } from './animatedBackground';
 import { videoWanted, noteThemeModeApplied } from './videoMode';
+import { refreshCaptions, captionsWanted, CAPTION_PAGE_CLASS, CAPTION_ATTR } from './captions';
 
 
 const STYLE_ID = 'spicy-themes-injected-styles';
@@ -820,6 +821,107 @@ ${scope(['.slt-learning-pos'])} {
 `;
 }
 
+function captionCSS(config: ThemeConfig): string {
+    const page = `#SpicyLyricsPage#SpicyLyricsPage.${CAPTION_PAGE_CLASS}`;
+    const wrap = `${page} .LyricsContainer .LyricsContent [data-index]`;
+    const scrim = clamp(config.captionScrim, 0, 1);
+    const pos = config.captionPosition;
+
+    const out: string[] = [`
+${page} .LyricsContainer .LyricsContent {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+${page} .LyricsContainer .LyricsContent .simplebar-content-wrapper {
+    overflow: hidden !important;
+}
+${wrap}:not([${CAPTION_ATTR}]) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: none !important;
+}
+${wrap}[${CAPTION_ATTR}] {
+    opacity: var(--st-cap-o, 1) !important;
+    filter: var(--st-cap-f, none) !important;
+    scale: var(--st-cap-s, 1) !important;
+    clip-path: var(--st-cap-clip, none) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: none !important;
+    z-index: 2;
+}
+${page} .LyricsContainer :is(.SpicyLyricsScrollContainer > .SongCredits, .LyricsPinnedCredits):not([${CAPTION_ATTR}]) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+${page} .LyricsContainer :is(.SpicyLyricsScrollContainer > .SongCredits, .LyricsPinnedCredits)[${CAPTION_ATTR}] {
+    opacity: calc(var(--st-cap-o, 1) * 0.75) !important;
+    filter: var(--st-cap-f, none) !important;
+    scale: var(--st-cap-s, 1) !important;
+    clip-path: var(--st-cap-clip, none) !important;
+    visibility: visible !important;
+    position: relative !important;
+    z-index: 2;
+    width: auto !important;
+    max-width: min(46em, 78%) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+}
+${page} .LyricsContainer :is(.SpicyLyricsScrollContainer > .SongCredits, .LyricsPinnedCredits)[${CAPTION_ATTR}] :is(div, span, p) {
+    text-align: center !important;
+    justify-content: center !important;
+}
+${wrap}[${CAPTION_ATTR}="out"] {
+    pointer-events: none !important;
+    z-index: 1;
+}
+${wrap}[${CAPTION_ATTR}] > .line {
+    justify-content: center !important;
+    text-align: center !important;
+    transform-origin: center center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+${wrap}[${CAPTION_ATTR}] > :not(.line) {
+    text-align: center !important;
+    justify-content: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+`];
+
+    if (scrim > 0) {
+        const a = (f: number) => `rgba(0, 0, 0, ${round(scrim * f, 3)})`;
+        const gradient = pos === 'top'
+            ? `linear-gradient(to bottom, ${a(1)} 0%, ${a(0.55)} 22%, transparent 48%)`
+            : pos === 'center'
+                ? `linear-gradient(to bottom, transparent 22%, ${a(0.7)} 50%, transparent 78%)`
+                : `linear-gradient(to top, ${a(1)} 0%, ${a(0.55)} 22%, transparent 48%)`;
+        out.push(`
+${page} .LyricsContainer {
+    position: relative;
+}
+${page} .LyricsContainer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: ${gradient};
+    pointer-events: none;
+    z-index: 0;
+}
+${page} .LyricsContainer .LyricsContent {
+    position: relative;
+    z-index: 1;
+}
+`);
+    }
+
+    return out.join('\n');
+}
+
 export function generateThemeCSS(config: ThemeConfig): string {
     const css: string[] = [];
     const lyrics: string[] = config.lyricsStylingEnabled ? css : [];
@@ -1243,7 +1345,7 @@ ${strokeTargets} {
         const edgeBlur = Math.min(Math.max(config.lineWindowEdgeBlur, 0), 6);
 
         lyrics.push(`
-${ALL.map(b => `${b} [data-index]:has(> .line):not([${LINE_WINDOW_ATTR}])`).join(',\n')} {
+${ALL.map(b => `${b} [data-index]:has(> .line:not(.static)):not([${LINE_WINDOW_ATTR}]):not([data-lyrics-type="Static"] *)`).join(',\n')} {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -1284,6 +1386,10 @@ ${ALL.map(b => `${b}:hover [data-index]:has(> .line)`).join(',\n')} {
 }
 `);
         }
+    }
+
+    if (config.captionModeEnabled) {
+        lyrics.push(captionCSS(config));
     }
 
     if (config.bgGlowEnabled) {
@@ -1395,6 +1501,18 @@ ${ALL.map(b => `${b} .line.Active .RomanizedRow.Timed .RomanizedPiece`).join(',\
 }
 #SpicyLyricsPage.CompactMode .ContentBox {
     position: relative;
+}
+`);
+    }
+
+    if (config.pageBgOverlay || (config.pageBgImageEnabled && config.pageBgImage) || config.animBgEnabled) {
+        css.push(`
+#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${ANIM_BG_LAYER_ID},
+#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${BG_IMAGE_LAYER_ID},
+#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode):not(.CompactMode) .LyricsContainer::before,
+#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive.CompactMode .ContentBox::after {
+    opacity: 0 !important;
+    transition: opacity var(--CanvasFade, 0.6s) ease !important;
 }
 `);
     }
@@ -1869,6 +1987,23 @@ ${playerSel('.Exp_NewProgressBar', '.VolumeControl.IconOnFill .VolumeIcon')} {
         }
         if (config.playerHideVolume) {
             css.push(`${PLAYER.map(p => `${p} .VolumeControl`).join(',\n')} {\n    display: none !important;\n}`);
+        }
+        if (config.playerHideProgress === 'hover' || config.playerHideProgress === 'always') {
+            const bar = PLAYER.map(p => `${p}#SpicyLyricsPage .ContentBox .NowBar .Timeline`);
+            const hidden = config.playerHideProgress === 'always'
+                ? bar.map(b => `${b}:not(:hover):not(:has(.Dragging))`)
+                : [
+                    ...PLAYER.map(p => `${p}#SpicyLyricsPage:not(:hover) .ContentBox .NowBar .Timeline:not(:has(.Dragging))`),
+                    ...PLAYER.map(p => `${p}#SpicyLyricsPage.st-fs-idle .ContentBox .NowBar .Timeline:not(:hover):not(:has(.Dragging))`),
+                ];
+            css.push(`
+${bar.join(',\n')} {
+    transition: opacity 0.25s ease !important;
+}
+${hidden.join(',\n')} {
+    opacity: 0 !important;
+}
+`);
         }
         if (config.playerHideViewControls) {
             css.push(`
@@ -2826,10 +2961,10 @@ export function stopSungWordTagger(): void {
 }
 
 type LineWindowSpec = { sungN: number; unsungN: number; gapMode: string };
-type LineSlot = { wrapper: HTMLElement; bg: boolean; active: boolean; musical: boolean; sung: boolean; notSung: boolean };
-type LineUnit = { slots: HTMLElement[]; active: boolean; musical: boolean; sung: boolean; notSung: boolean };
+export type LineSlot = { wrapper: HTMLElement; bg: boolean; active: boolean; musical: boolean; sung: boolean; notSung: boolean };
+export type LineUnit = { slots: HTMLElement[]; active: boolean; musical: boolean; sung: boolean; notSung: boolean };
 
-function collectLineSlots(doc: Document): Map<number, LineSlot>[] {
+export function collectLineSlots(doc: Document): Map<number, LineSlot>[] {
     const containers = new Map<Element, Map<number, LineSlot>>();
     doc.querySelectorAll<HTMLElement>('#SpicyLyricsPage [data-index] > .line').forEach(line => {
         const wrapper = line.parentElement as HTMLElement;
@@ -2856,7 +2991,7 @@ function collectLineSlots(doc: Document): Map<number, LineSlot>[] {
     return Array.from(containers.values());
 }
 
-function lineUnits(slots: Map<number, LineSlot>): LineUnit[] {
+export function lineUnits(slots: Map<number, LineSlot>): LineUnit[] {
     const units: LineUnit[] = [];
     Array.from(slots.keys()).sort((a, b) => a - b).forEach(i => {
         const s = slots.get(i)!;
@@ -2874,7 +3009,7 @@ function lineUnits(slots: Map<number, LineSlot>): LineUnit[] {
     return units;
 }
 
-function inInstrumentalBreak(units: LineUnit[]): boolean {
+export function inInstrumentalBreak(units: LineUnit[]): boolean {
     if (units.some(u => u.musical && u.active)) return true;
 
     let last = -1;
@@ -2982,6 +3117,13 @@ function applyLineClass(doc: Document, cls: string, wanted: Set<HTMLElement>): v
     });
 }
 
+function unsyncedSlots(slots: Map<number, LineSlot>): boolean {
+    const first = slots.values().next().value;
+    if (!first) return false;
+    if (first.wrapper.closest('[data-lyrics-type="Static"]')) return true;
+    return Array.from(slots.values()).every(s => !!s.wrapper.querySelector(':scope > .line.static'));
+}
+
 function refreshLineTagsIn(doc: Document, job: LineTagJob): void {
     const windowTags = new Map<HTMLElement, string>();
     const rampTags = new Map<HTMLElement, string>();
@@ -2990,7 +3132,9 @@ function refreshLineTagsIn(doc: Document, job: LineTagJob): void {
     if (job.spec || job.ramp || job.preview > 0) {
         collectLineSlots(doc).forEach(slots => {
             const units = lineUnits(slots);
-            if (job.spec) lineWindowTags(units, job.spec).forEach((v, el) => windowTags.set(el, v));
+            if (job.spec && unsyncedSlots(slots)) {
+                units.forEach(u => u.slots.forEach(el => windowTags.set(el, '0')));
+            } else if (job.spec) lineWindowTags(units, job.spec).forEach((v, el) => windowTags.set(el, v));
             if (job.ramp) blurRampTags(units).forEach((v, el) => rampTags.set(el, v));
             previewWrappers(units, job.preview).forEach(el => preview.add(el));
         });
@@ -3011,9 +3155,9 @@ function lineWindowSpec(): LineWindowSpec | null {
     };
 }
 
-type LineTagJob = { spec: LineWindowSpec | null; ramp: boolean; preview: number };
+type LineTagJob = { spec: LineWindowSpec | null; ramp: boolean; preview: number; captions: boolean };
 
-const IDLE_LINE_TAG_JOB: LineTagJob = { spec: null, ramp: false, preview: 0 };
+const IDLE_LINE_TAG_JOB: LineTagJob = { spec: null, ramp: false, preview: 0, captions: false };
 
 let lineTagFrame: number | null = null;
 
@@ -3024,11 +3168,12 @@ function lineTagJob(): LineTagJob {
         spec: lineWindowSpec(),
         ramp: blur && !!t.lyricsStylingEnabled && !!t.blurProgressive,
         preview: blur ? Math.max(0, Math.round(t.blurPreviewLines)) : 0,
+        captions: captionsWanted(),
     };
 }
 
 function lineTagJobIdle(job: LineTagJob): boolean {
-    return !job.spec && !job.ramp && job.preview <= 0;
+    return !job.spec && !job.ramp && job.preview <= 0 && !job.captions;
 }
 
 function refreshLineTags(job: LineTagJob): void {
@@ -3036,6 +3181,9 @@ function refreshLineTags(job: LineTagJob): void {
         refreshLineTagsIn(document, job);
         const pipWindow = getPIPWindow();
         if (pipWindow) refreshLineTagsIn(pipWindow.document, job);
+    } catch (e) {}
+    try {
+        refreshCaptions(job.captions);
     } catch (e) {}
 }
 
