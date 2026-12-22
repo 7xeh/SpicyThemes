@@ -9,7 +9,7 @@ Restyle the lyrics view from inside Spotify — colors, glow, gradients, blur, t
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/fXK34DeDW5)
 
 ![Spicetify](https://img.shields.io/badge/Spicetify-Extension-1DB954?style=flat-square&logo=spotify&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.5.1-blue?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.5.2-blue?style=flat-square)
 ![License](https://img.shields.io/badge/License-Source%20Available-blue?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-Online-success?style=flat-square)
 
@@ -83,12 +83,12 @@ Join the official Discord for live support, bug reports, feature requests, theme
 - **Discord** (support, updates, theme sharing) — https://discord.gg/fXK34DeDW5
 - **Theme Creator** — https://7xeh.dev/apps/spicythemes/create/
 - **Theme Marketplace** — https://7xeh.dev/apps/spicythemes/marketplace/
-- **Report an issue** — https://github.com/7xeh/SpicyThemes/issues
+- **Report a bug** — in the Discord: https://discord.gg/fXK34DeDW5
 - **GitHub** — https://github.com/7xeh/SpicyThemes
 
 ## License
 
-Source-available under the ST Source-Available License v1.0 — see [LICENSE](LICENSE). Not OSI open source.
+Source-available under the ST Source-Available License v2.0. See [LICENSE](LICENSE). You can read, study, run, and privately modify ST, and make and share themes freely. ST is built and maintained solely by 7xeh and does not accept contributions, so please do not open pull requests or issues. Report bugs and ideas in the [Discord](https://discord.gg/fXK34DeDW5). Republishing the extension, forks released as their own project, marketplace listings, and commercial use need written permission from 7xeh. Not OSI open source.
 
 ---
 

@@ -13,4 +13,4 @@
 | [Performance](performance.md) | What costs frames and what to turn off first. |
 | [Troubleshooting](troubleshooting.md) | Common problems and fixes. |
 
-Something missing or wrong? [Open an issue](https://github.com/7xeh/SpicyThemes/issues) or [ask in the Discord](https://discord.gg/fXK34DeDW5).
+Something missing or wrong? [Tell us in the Discord](https://discord.gg/fXK34DeDW5).
