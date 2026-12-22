@@ -28,6 +28,7 @@ Every setting below lives in the **Customize** tab of the settings modal, groupe
 | Setting | What it does |
 |---|---|
 | Font | 28 bundled options, or `Custom…` to type any CSS font stack. |
+| Use it outside the lyrics | Also sets the font on the song title, artists, times, Up Next, the Lyrics / Queue switch, load stats, the loading label and the queue. Credits always follow the font. |
 | Weight | Light 300 through Black 900. |
 | Active line weight | Optionally make the line being sung heavier than the rest. |
 | Capitalisation | As written, UPPERCASE, lowercase, or Title Case. |
@@ -56,7 +57,7 @@ Every setting below lives in the **Customize** tab of the settings modal, groupe
 | Fade words as they pass | Blurs and fades each word of the active line once it's been sung. |
 | Fade whole words, not syllables | On syllable-synced lyrics, waits until a word's last syllable is sung before fading it, instead of fading each syllable as it passes. |
 | Limit visible lines | Hides everything outside a window around the active line — set how many sung and upcoming lines stay visible. Unsynced lyrics always stay fully visible. |
-| Caption mode | Replaces the scrolling lyrics wall with captions over the background, one to three lines at a time. Pick the position, edge distance, entrance (fade, dash, rise, drop, zoom, focus blur, typewriter) and its speed, a shade behind the captions, and whether fullscreen hides the Now Playing bar. Unsynced lyrics keep the normal view. |
+| Caption mode | Replaces the scrolling lyrics wall with captions over the background, one to three lines at a time. Pick the position, edge distance, entrance (fade, dash, rise, drop, zoom, focus blur, typewriter) and its speed, a shade behind the captions, and whether fullscreen hides the Now Playing bar. Unsynced lyrics keep the normal view. While a background music video plays, a captions button in the top bar switches between captions and the lyrics wall for video songs on this device. Captions keep clear of Spicy Lyrics view controls and the Up Next card. |
 
 ## Motion
 
@@ -100,6 +101,7 @@ Videos play in **Video** mode, which you reach by clicking the palette button in
 | Style | Ridgelines, Silk, Halo, Pulse, Dots, Aurora, Nebula, Orbs, Horizon, Wormhole or Hyperspace. Hover a style in the list for a short description. |
 | Colours | Two custom colours, the current album art's palette (fades between tracks), or a rainbow spectrum — plus optional hue cycling. |
 | Backdrop | Solid colour replaces Spicy Lyrics' background; Blend draws just the light on top of it or your custom image. |
+| Hide during Spotify Canvas | On by default. Fades the scene out while Spicy Lyrics plays a Spotify Canvas. Turn it off to keep the scene drawn over the Canvas. |
 | Speed / Music reactivity / Motion while paused | How fast it moves, how strongly it follows loudness, beats and spectrum, and whether it keeps drifting (or freezes and stops redrawing) when paused. |
 | Reacts to | Bass and highs, Bass only, or Highs only — which part of the track drives the scene. Hidden when Music reactivity is 0. |
 | Density / Thickness / Wave height | Number of lines, rings, curtains or orbs; their weight or size; and how tall the peaks get. |
@@ -128,6 +130,15 @@ Videos play in **Video** mode, which you reach by clicking the palette button in
 | Style | Thirteen styles, grouped by feel the same way word animations are — **Classic**: Equalizer, Dot Wave, Waveform, Ladder. **Energetic**: Bounce, Glitch, Pulse Dot. **Smooth**: Signal, Breathe, Sway. **Dimensional**: Orbit, Spectrum Ring, Helix. |
 | Position | Both sides, left only, or right only. |
 | Colour / Size / Speed | Color, 0.4x – 2.5x scale, 0.3x – 3x speed. |
+
+## Visualizer AROUND the cover
+
+| Setting | What it does |
+|---|---|
+| Visualizer AROUND the cover | Audio-reactive bars that wrap around the album cover and slowly rotate. Off keeps the normal look. Works alongside the song title equalizer. |
+| Colours | From the cover edges gives each bar the colour of the artwork next to it, or pick one colour. |
+| Rotation speed | -2x to 2x. Negative spins the other way, 0 holds it still. |
+| Bar length / Bar density | 0.3x – 1.5x length, and how tightly the bars are packed. |
 
 ## Translation
 

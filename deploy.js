@@ -41,10 +41,25 @@ const step = (label, fn) => {
     return detail;
 };
 
+const resolveCommand = (command) => {
+    if (!IS_WINDOWS || path.isAbsolute(command)) return { file: command, script: false };
+    const exts = (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';').filter(Boolean);
+    for (const dir of (process.env.PATH || '').split(path.delimiter).filter(Boolean)) {
+        for (const ext of exts) {
+            const candidate = path.join(dir, command + ext.toLowerCase());
+            if (fs.existsSync(candidate)) return { file: candidate, script: /\.(cmd|bat)$/i.test(ext) };
+        }
+    }
+    return { file: command, script: false };
+};
+
+const quoteArg = (arg) => (/^[\w.:\\/=-]+$/.test(arg) ? arg : `"${String(arg).replace(/"/g, '""')}"`);
+
 const run = (command, args, options = {}) => {
-    const result = spawnSync(command, args, {
+    const { file, script } = resolveCommand(command);
+    const result = spawnSync(script ? process.env.ComSpec || 'cmd.exe' : file, script ? ['/d', '/s', '/c', `"${[quoteArg(file), ...args.map(quoteArg)].join(' ')}"`] : args, {
         cwd: __dirname,
-        shell: IS_WINDOWS && command !== process.execPath,
+        windowsVerbatimArguments: script,
         encoding: 'utf8',
         stdio: options.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit'
     });

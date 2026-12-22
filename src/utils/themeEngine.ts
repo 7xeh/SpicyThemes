@@ -7,7 +7,8 @@ import { openExternal } from './tubeAccess';
 import { BG_IMAGE_LAYER_ID, BG_IMAGE_ACTIVE_CLASS, updateBackgroundImage, removeBackgroundImage, bgImageSize, bgImageRepeat, bgImagePosition } from './backgroundImage';
 import { ANIM_BG_LAYER_ID, ANIM_BG_SOLID_CLASS, updateAnimatedBackground, removeAnimatedBackground } from './animatedBackground';
 import { videoWanted, noteThemeModeApplied } from './videoMode';
-import { refreshCaptions, captionsWanted, CAPTION_PAGE_CLASS, CAPTION_ATTR } from './captions';
+import { updateCoverVisualizer, stopCoverVisualizer, COVER_VIZ_ID } from './coverVisualizer';
+import { refreshCaptions, captionsPossible, captionVideoOverride, CAPTION_PAGE_CLASS, CAPTION_ATTR } from './captions';
 
 
 const STYLE_ID = 'spicy-themes-injected-styles';
@@ -1047,7 +1048,7 @@ ${sel(ALL, '.line')} {
     transition-timing-function: linear !important;
     backface-visibility: hidden !important;
     transform-style: preserve-3d !important;
-    ${(config.glowEnabled || config.bgGlowEnabled) ? 'contain: layout style !important;' : 'contain: paint style !important;'}
+    contain: layout style !important;
 }
 `);
 
@@ -1388,8 +1389,19 @@ ${ALL.map(b => `${b}:hover [data-index]:has(> .line)`).join(',\n')} {
         }
     }
 
-    if (config.captionModeEnabled) {
-        lyrics.push(captionCSS(config));
+    if (config.coverVizEnabled) {
+        css.push(`
+#SpicyLyricsPage > #${COVER_VIZ_ID} {
+    position: absolute !important;
+    z-index: 11 !important;
+    pointer-events: none !important;
+    display: block;
+}
+`);
+    }
+
+    if (config.captionModeEnabled || captionVideoOverride() === true) {
+        css.push(captionCSS(config));
     }
 
     if (config.bgGlowEnabled) {
@@ -1505,10 +1517,18 @@ ${ALL.map(b => `${b} .line.Active .RomanizedRow.Timed .RomanizedPiece`).join(',\
 `);
     }
 
-    if (config.pageBgOverlay || (config.pageBgImageEnabled && config.pageBgImage) || config.animBgEnabled) {
+    if (config.animBgEnabled && !config.animBgHideOnCanvas) {
         css.push(`
-#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${ANIM_BG_LAYER_ID},
-#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${BG_IMAGE_LAYER_ID},
+#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) > #${ANIM_BG_LAYER_ID} {
+    z-index: auto !important;
+}
+`);
+    }
+
+    if (config.pageBgOverlay || (config.pageBgImageEnabled && config.pageBgImage) || (config.animBgEnabled && config.animBgHideOnCanvas)) {
+        css.push(`
+${config.animBgHideOnCanvas ? `#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${ANIM_BG_LAYER_ID},
+` : ''}#SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode) #${BG_IMAGE_LAYER_ID},
 #SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive:not(.CardMode):not(.CompactMode) .LyricsContainer::before,
 #SpicyLyricsPage#SpicyLyricsPage.CanvasImmersive.CompactMode .ContentBox::after {
     opacity: 0 !important;
@@ -2606,7 +2626,26 @@ ${styleRule('helix', '', (b, i) => `--st-eq-amp: var(--st-eq-b${b}); animation-d
         fontFamily && `font-family: ${fontFamily}, system-ui, sans-serif !important;`,
     )}
 }
-#SpicyLyricsPage .${THEME_CREDIT_CLASS} {
+${fontFamily ? `#SpicyLyricsPage :is(.SongCredits, .LyricsPinnedCredits),
+#SpicyLyricsPage :is(.SongCredits, .LyricsPinnedCredits) :is(div, span, a, p) {
+    font-family: ${fontFamily}, system-ui, sans-serif !important;
+}
+` : ''}${config.fontFamily && config.fontEverywhere ? `${PLAYER.flatMap(p => [
+    `${p} .ContentBox .NowBar .Header .Metadata :is(.SongName, .Artists, .ReleaseYear)`,
+    `${p} .ContentBox .NowBar .Header .Metadata :is(.SongName, .Artists) *`,
+    `${p} .ContentBox .NowBar .Timeline .Time`,
+    `${p} .ContentBox > .NextUp`,
+    `${p} .ContentBox > .NextUp :is(div, span)`,
+    `${p} .ViewSwitch`,
+    `${p} .ViewSwitch :is(div, span, button)`,
+    `${p} :is(.LoadStats, .LoadStatsButton, .SkeletonStatus, .ScrubPreview)`,
+    `${p} .LoadStats *`,
+    `${p} .QueuePanel`,
+    `${p} .QueuePanel :is(div, span, button, a)`,
+]).join(',\n')} {
+    font-family: ${config.fontFamily}, system-ui, sans-serif !important;
+}
+` : ''}#SpicyLyricsPage .${THEME_CREDIT_CLASS} {
     opacity: 0.5;
 }
 #SpicyLyricsPage .LyricsProvider ~ .${THEME_CREDIT_CLASS} {
@@ -3168,7 +3207,7 @@ function lineTagJob(): LineTagJob {
         spec: lineWindowSpec(),
         ramp: blur && !!t.lyricsStylingEnabled && !!t.blurProgressive,
         preview: blur ? Math.max(0, Math.round(t.blurPreviewLines)) : 0,
-        captions: captionsWanted(),
+        captions: captionsPossible(),
     };
 }
 
@@ -3237,6 +3276,7 @@ export function injectThemeStyles(): void {
 
     refreshCoverPalette();
     updateEqualizer();
+    updateCoverVisualizer();
     updateMusicVideo();
     updateBackgroundImage();
     updateAnimatedBackground();
@@ -3267,6 +3307,7 @@ export function removeThemeStyles(): void {
     }
 
     removeEqualizer();
+    stopCoverVisualizer();
     removeMusicVideo();
     removeBackgroundImage();
     removeAnimatedBackground();

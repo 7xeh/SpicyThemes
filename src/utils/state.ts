@@ -138,6 +138,7 @@ export interface ThemeConfig {
     gradientAngle: number;
 
     fontFamily: string;
+    fontEverywhere: boolean;
     fontWeight: number;
     letterSpacing: number;
     lineHeight: number;
@@ -198,6 +199,7 @@ export interface ThemeConfig {
     animBgColor: string;
     animBgColor2: string;
     animBgBackdrop: string;
+    animBgHideOnCanvas: boolean;
     animBgBgColor: string;
     animBgOpacity: number;
     animBgSpeed: number;
@@ -368,6 +370,12 @@ export interface ThemeConfig {
     eqSpeed: number;
     eqStereoSpread: boolean;
     eqStereoAmount: number;
+    coverVizEnabled: boolean;
+    coverVizColorMode: string;
+    coverVizColor: string;
+    coverVizSpin: number;
+    coverVizSize: number;
+    coverVizDensity: number;
 
     coverColors: string;
 }
@@ -395,6 +403,7 @@ export const DEFAULT_THEME: ThemeConfig = {
     gradientAngle: 180,
 
     fontFamily: 'Segoe UI Variable, Segoe UI, system-ui, sans-serif',
+    fontEverywhere: true,
     fontWeight: 800,
     letterSpacing: 0.02,
     lineHeight: 1.4,
@@ -455,6 +464,7 @@ export const DEFAULT_THEME: ThemeConfig = {
     animBgColor: '#5eead4',
     animBgColor2: '#2563eb',
     animBgBackdrop: 'solid',
+    animBgHideOnCanvas: true,
     animBgBgColor: '#050809',
     animBgOpacity: 1,
     animBgSpeed: 1,
@@ -625,6 +635,12 @@ export const DEFAULT_THEME: ThemeConfig = {
     eqSpeed: 1.0,
     eqStereoSpread: false,
     eqStereoAmount: 0.6,
+    coverVizEnabled: false,
+    coverVizColorMode: 'cover',
+    coverVizColor: '#ffffff',
+    coverVizSpin: 0.6,
+    coverVizSize: 1.0,
+    coverVizDensity: 0.6,
 
     coverColors: '',
 };
@@ -1220,6 +1236,9 @@ const CLAMPS: Partial<Record<keyof ThemeConfig, [number, number]>> = {
     musicVideoAmbientBand: [0, 30],
     musicVideoBlurStrength: [0, 100],
     eqSize: [0.4, 2.5],
+    coverVizSpin: [-2, 2],
+    coverVizSize: [0.3, 1.5],
+    coverVizDensity: [0, 1],
     eqSpeed: [0.3, 3.0],
 };
 
@@ -1396,6 +1415,10 @@ function normalizeThemeConfig(config: ThemeConfig): ThemeConfig {
 
     if (!['both', 'left', 'right'].includes(normalized.eqPosition)) {
         normalized.eqPosition = 'both';
+    }
+
+    if (!['cover', 'custom'].includes(normalized.coverVizColorMode)) {
+        normalized.coverVizColorMode = 'cover';
     }
 
     if (!['off', 'hover', 'always'].includes(normalized.playerHideProgress)) {

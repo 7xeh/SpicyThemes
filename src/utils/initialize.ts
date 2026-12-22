@@ -1,5 +1,6 @@
 import { themeState, saveThemeState, getAllPresets, applyPreset as applyPresetFn } from './state';
 import { injectThemeStyles, injectBaseStyles, removeThemeStyles, updateEqualizer, updateMusicVideo, updateThemeCredit, startLineTagLoop } from './themeEngine';
+import { updateCoverVisualizer } from './coverVisualizer';
 import { registerSettings } from './settings';
 import { isSpicyLyricsOpen, onSpicyLyricsOpen, onSpicyLyricsClose, createThemeButton, injectIntoPiP } from './core';
 import { startUpdateChecker, checkForUpdates, getUpdateInfo, VERSION, showPostUpdateChangelog } from './updater';
@@ -98,6 +99,7 @@ export async function initialize(): Promise<void> {
                 if (pageChanged || eqMissing) {
                     startLineTagLoop();
                     updateEqualizer();
+                    updateCoverVisualizer();
                     updateMusicVideo();
                 }
                 if (pageChanged || backgroundImageNeedsMount()) {
@@ -138,6 +140,7 @@ export async function initialize(): Promise<void> {
             removeThemeStyles();
         },
         getState: () => ({ ...themeState }),
+        refresh: () => injectThemeStyles(),
         getMode: themeMode,
         applyPreset: (name: string) => {
             const preset = getAllPresets().find(p => p.name === name);

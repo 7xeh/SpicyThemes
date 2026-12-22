@@ -163,6 +163,7 @@ export const SCHEMA: FieldDef[] = [
 
     { id: 'fontFamily', label: 'Font', type: 'dropdown', section: 'Font', options: [...FONT_OPTIONS, { value: '__custom__', text: 'Custom…' }], keywords: 'typeface family' },
     { id: 'fontFamily', label: 'Custom font name', type: 'text', section: 'Font', placeholder: "e.g. 'Inter', sans-serif", when: (t) => t.fontFamily !== '' && !FONT_OPTIONS.some(o => o.value === t.fontFamily) },
+    { id: 'fontEverywhere', label: 'Use it outside the lyrics', type: 'toggle', section: 'Font', when: (t) => !!t.fontFamily, hint: 'Also sets this font on the song title, artists, times, Up Next, the Lyrics / Queue switch, load stats, the loading label and the queue. Off keeps the Spicy Lyrics font there.', keywords: 'font player title artist nowbar queue up next everywhere' },
     { id: 'fontWeight', label: 'Weight', type: 'dropdown', section: 'Font', options: WEIGHT_OPTIONS, keywords: 'bold thin' },
     { id: 'activeLineWeight', label: 'Active line weight', type: 'dropdown', section: 'Font', options: [{ value: '0', text: 'Same as above' }, ...WEIGHT_OPTIONS], hint: 'Make the line being sung heavier than the rest.', keywords: 'bold emphasis active' },
     { id: 'textTransform', label: 'Capitalisation', type: 'dropdown', section: 'Font', options: [
@@ -320,6 +321,7 @@ export const SCHEMA: FieldDef[] = [
         { value: 'blend', text: 'Blend over Spicy Lyrics / image' },
     ], hint: 'Blend draws just the lines and light on top of the album background or your custom image.', keywords: 'behind transparent overlay mix' },
     { id: 'animBgBgColor', label: 'Backdrop colour', type: 'color', section: 'Animated background', parent: 'animBgBackdrop', when: (t) => t.animBgEnabled && t.animBgBackdrop === 'solid' },
+    { id: 'animBgHideOnCanvas', label: 'Hide during Spotify Canvas', type: 'toggle', section: 'Animated background', parent: 'animBgEnabled', when: (t) => t.animBgEnabled, hint: 'Fades the scene out while Spicy Lyrics plays a Spotify Canvas so the Canvas shows clearly. Turn it off to keep the scene drawn over the Canvas.', keywords: 'canvas spotify video loop hide fade cover over' },
 
     { id: 'animBgSpeed', label: 'Speed', type: 'slider', section: 'Animated motion', min: 0, max: 3, step: 0.05, unit: 'x', parent: 'animBgEnabled', when: (t) => t.animBgEnabled, keywords: 'tempo fast slow flow' },
     { id: 'animBgReactivity', label: 'Music reactivity', type: 'slider', section: 'Animated motion', min: 0, max: 2, step: 0.05, unit: 'x', parent: 'animBgEnabled', when: (t) => t.animBgEnabled, hint: 'How strongly the scene follows the track’s loudness, beats and spectrum. 0 turns it into a calm ambient loop.', keywords: 'audio beat bass sensitivity react' },
@@ -431,6 +433,16 @@ export const SCHEMA: FieldDef[] = [
     { id: 'eqSpeed', label: 'Speed', type: 'slider', section: 'Equalizer', min: 0.3, max: 3.0, step: 0.1, unit: 'x', parent: 'eqEnabled', when: (t) => t.eqEnabled },
     { id: 'eqStereoSpread', label: 'Stereo spread', type: 'toggle', section: 'Equalizer', parent: 'eqEnabled', when: (t) => t.eqEnabled && t.eqPosition === 'both', hint: 'Offsets the two sides in time and spectrum so they move independently instead of mirroring each other. Spotify only publishes a mono analysis, so this is a stereo-style spread rather than real left and right channels.', keywords: 'stereo channel split independent dual separate' },
     { id: 'eqStereoAmount', label: 'Spread amount', type: 'slider', section: 'Equalizer', min: 0.1, max: 1.0, step: 0.05, parent: 'eqStereoSpread', when: (t) => t.eqEnabled && t.eqPosition === 'both' && t.eqStereoSpread },
+
+    { id: 'coverVizEnabled', label: 'Visualizer AROUND the cover', type: 'toggle', section: 'Cover visualizer', hint: 'Audio-reactive bars that wrap around the album cover and slowly rotate. Off keeps the normal look. Works alongside the song title equalizer.', keywords: 'visualizer around cover ring rotate spin bars youtube album art spectrum circle' },
+    { id: 'coverVizColorMode', label: 'Colours', type: 'dropdown', section: 'Cover visualizer', options: [
+        { value: 'cover', text: 'From the cover edges' },
+        { value: 'custom', text: 'One colour' },
+    ], parent: 'coverVizEnabled', when: (t) => t.coverVizEnabled, hint: 'From the cover edges gives each bar the colour of the artwork right next to it.', keywords: 'colour palette artwork edge' },
+    { id: 'coverVizColor', label: 'Bar colour', type: 'color', section: 'Cover visualizer', parent: 'coverVizColorMode', when: (t) => t.coverVizEnabled && t.coverVizColorMode === 'custom' },
+    { id: 'coverVizSpin', label: 'Rotation speed', type: 'slider', section: 'Cover visualizer', min: -2, max: 2, step: 0.1, unit: 'x', parent: 'coverVizEnabled', when: (t) => t.coverVizEnabled, hint: 'Negative spins the other way. 0 holds it still.', keywords: 'spin rotate speed direction' },
+    { id: 'coverVizSize', label: 'Bar length', type: 'slider', section: 'Cover visualizer', min: 0.3, max: 1.5, step: 0.05, unit: 'x', parent: 'coverVizEnabled', when: (t) => t.coverVizEnabled, keywords: 'length height size reach' },
+    { id: 'coverVizDensity', label: 'Bar density', type: 'slider', section: 'Cover visualizer', min: 0, max: 1, step: 0.05, parent: 'coverVizEnabled', when: (t) => t.coverVizEnabled, hint: 'How tightly the bars are packed around the cover.', keywords: 'count density spacing amount' },
 
     { id: 'sltStylingEnabled', label: 'Style translated lines', type: 'toggle', section: 'Translated lines', hint: 'Requires the Spicy Lyrics Translator extension. Styles the translation lines and Learning Mode word cards it adds, including the translations under background vocals.', keywords: 'slt translator subtitle background vocals backing vocals bg lines' },
     { id: 'sltIndependent', label: 'Style translations independently', type: 'toggle', section: 'Translated lines', parent: 'sltStylingEnabled', when: (t) => t.sltStylingEnabled, hint: 'Gives translated lines their own copy of every lyric control — colours, gradient, typography, glow, focus and motion — instead of following the main lyrics.', keywords: 'independent separate own controls mirror full' },
@@ -1447,6 +1459,7 @@ const CZ_SECTIONS: CzSectionDef[] = [
     { name: 'Player styling', master: 'playerStylingEnabled' },
     { name: 'Hide controls', desc: 'Take buttons off the player you never press.' },
     { name: 'Equalizer', label: 'Song title equalizer', master: 'eqEnabled' },
+    { name: 'Cover visualizer', label: 'Visualizer AROUND the cover', master: 'coverVizEnabled' },
     { name: FULLSCREEN_SECTION, label: 'Fullscreen and cinema view', desc: 'These follow you, not the theme.' },
 
     { name: 'Translated lines', master: 'sltStylingEnabled' },
@@ -1531,7 +1544,7 @@ const CZ_CATEGORIES: CzCategory[] = [
         label: 'Player',
         icon: '♪',
         description: 'The Now Playing bar inside the Spicy Lyrics window.',
-        sections: ['Player styling', 'Hide controls', 'Equalizer', FULLSCREEN_SECTION],
+        sections: ['Player styling', 'Hide controls', 'Equalizer', 'Cover visualizer', FULLSCREEN_SECTION],
     },
     {
         id: 'cz-translation',

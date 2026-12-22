@@ -390,7 +390,7 @@
             const status = h('div', { class: 'st-ld-status', 'aria-live': 'polite', hidden: !retry }, ringFill, statusText);
             const help = h('p', { class: 'st-ld-text' });
             help.append('Still stuck? Ask on ');
-            help.append(h('a', { href: 'https://github.com/7xeh/SpicyThemes/issues', target: '_blank', rel: 'noopener noreferrer', text: 'GitHub Issues' }));
+            help.append(h('a', { href: 'https://discord.gg/fXK34DeDW5', target: '_blank', rel: 'noopener noreferrer', text: 'Discord' }));
             help.append('.');
 
             const tryBtn = h('button', { class: 'st-ld-btn st-ld-primary', type: 'button', text: 'Try again' });

@@ -1,5 +1,7 @@
 import { themeState } from './state';
-import { collectLineSlots, lineUnits, inInstrumentalBreak, LineUnit } from './themeEngine';
+import { storage } from './storage';
+import { videoShowing } from './musicVideo';
+import { collectLineSlots, lineUnits, inInstrumentalBreak, LineUnit, injectThemeStyles, startLineTagLoop } from './themeEngine';
 
 export const CAPTION_PAGE_CLASS = 'st-cap-on';
 export const CAPTION_ATTR = 'data-st-cap';
@@ -37,9 +39,92 @@ function exitMs(): number {
     return Math.round(ms * 0.55);
 }
 
-export function captionsWanted(): boolean {
+const VIDEO_PREF_KEY = 'caption-video';
+const BUTTON_ID = 'STCaptionToggle';
+const VARIANT_ID = 'STVideoVariants';
+const ICON = '<svg class="NoFill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"></path></svg>';
+
+let videoPref: boolean | null = readVideoPref();
+
+function readVideoPref(): boolean | null {
+    const raw = storage.get(VIDEO_PREF_KEY);
+    return raw === 'on' ? true : raw === 'off' ? false : null;
+}
+
+function themeCaptions(): boolean {
     const t = themeState.activeTheme;
     return themeState.isEnabled && !!t.lyricsStylingEnabled && !!t.captionModeEnabled;
+}
+
+export function captionVideoOverride(): boolean | null {
+    return videoPref;
+}
+
+export function captionsPossible(): boolean {
+    return themeState.isEnabled && (themeCaptions() || videoPref === true);
+}
+
+export function captionsWanted(): boolean {
+    if (!themeState.isEnabled) return false;
+    if (videoPref !== null && videoShowing()) return videoPref;
+    return themeCaptions();
+}
+
+function buttonLabel(on: boolean): string {
+    return on ? 'Show the lyrics wall' : 'Show lyrics as captions';
+}
+
+function paintButton(button: HTMLElement, on: boolean): void {
+    const state = on ? 'on' : 'off';
+    if (button.dataset.stState === state) return;
+    button.dataset.stState = state;
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', String(on));
+    const label = buttonLabel(on);
+    button.setAttribute('aria-label', label);
+    (button as any)._tippy?.setContent(label);
+}
+
+function retire(button: HTMLElement): void {
+    try {
+        (button as any)._tippy?.destroy();
+    } catch (e) {}
+    button.remove();
+}
+
+export function syncCaptionButton(): void {
+    const existing = document.getElementById(BUTTON_ID);
+    const controls = document.querySelector<HTMLElement>('#SpicyLyricsPage:not(.CardMode) .ViewControls');
+    const anchor = controls && (controls.querySelector<HTMLElement>(`#${VARIANT_ID}`) || controls.querySelector<HTMLElement>('#ThemeToggle'));
+    if (!themeState.isEnabled || !controls || !anchor || !videoShowing()) {
+        if (existing) retire(existing);
+        return;
+    }
+    let button = existing;
+    if (!button) {
+        button = document.createElement('button');
+        button.id = BUTTON_ID;
+        button.className = 'ViewControl ViewToggle';
+        button.innerHTML = ICON;
+        if (typeof Spicetify !== 'undefined' && Spicetify.Tippy) {
+            Spicetify.Tippy(button, { ...Spicetify.TippyProps, content: buttonLabel(captionsWanted()) });
+        }
+        button.addEventListener('click', (e) => {
+            e.stopPropagation();
+            (e.currentTarget as any)?._tippy?.hide();
+            setCaptionVideoOverride(!captionsWanted());
+        });
+    }
+    if (anchor.nextElementSibling !== button) anchor.after(button);
+    paintButton(button, captionsWanted());
+}
+
+export function setCaptionVideoOverride(on: boolean): void {
+    videoPref = on;
+    storage.set(VIDEO_PREF_KEY, on ? 'on' : 'off');
+    injectThemeStyles();
+    startLineTagLoop();
+    syncCaptionButton();
 }
 
 export function captionsHideNowBar(): boolean {
@@ -123,6 +208,29 @@ function syncedScroll(page: HTMLElement): HTMLElement | null {
     if (!type || type === 'Static') return null;
     if (scroll.querySelector('.line.static')) return null;
     return scroll;
+}
+
+const CAPTION_OBSTACLES = '.ContentBox > .ViewControls, .ContentBox > .NextUp.Shown';
+const OBSTACLE_GAP = 28;
+
+function clearOfObstacles(page: HTMLElement, anchor: DOMRect, rects: DOMRect[], top: number, height: number): number {
+    const left = Math.min(...rects.map(r => r.left));
+    const right = Math.max(...rects.map(r => r.right));
+    const mid = anchor.top + anchor.height / 2;
+    let floor = Infinity;
+    let ceiling = -Infinity;
+    page.querySelectorAll<HTMLElement>(CAPTION_OBSTACLES).forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || r.right <= left || r.left >= right) return;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        if (r.top >= mid) floor = Math.min(floor, r.top - OBSTACLE_GAP);
+        else if (r.bottom <= mid) ceiling = Math.max(ceiling, r.bottom + OBSTACLE_GAP);
+    });
+    let next = top;
+    if (next + height > floor) next = floor - height;
+    if (next < ceiling) next = ceiling;
+    return next;
 }
 
 function setOffset(el: HTMLElement, dx: number, dy: number): void {
@@ -212,7 +320,8 @@ function clearAll(): void {
     activePage = null;
 }
 
-export function refreshCaptions(on: boolean): void {
+export function refreshCaptions(possible: boolean): void {
+    const on = possible && captionsWanted();
     const page = on ? captionPage() : null;
     const scroll = page ? syncedScroll(page) : null;
     if (!page || !scroll) {
@@ -281,6 +390,7 @@ export function refreshCaptions(on: boolean): void {
         if (t.captionPosition === 'top') targetTop = anchor.top + edge;
         else if (t.captionPosition === 'center') targetTop = anchor.top + (anchor.height - height) / 2;
         else targetTop = anchor.bottom - edge - height;
+        targetTop = clearOfObstacles(page, anchor, rects, targetTop, height);
 
         shown.forEach(([el, tag], i) => {
             const wasLeaving = leaving.has(el);

@@ -1,6 +1,6 @@
 import { storage } from './storage';
 import { themeState } from './state';
-import { captionsHideNowBar } from './captions';
+import { captionsHideNowBar, syncCaptionButton } from './captions';
 
 const CURSOR_KEY = 'fs-hide-cursor';
 const NOWBAR_KEY = 'fs-hide-nowbar';
@@ -190,6 +190,9 @@ function syncToggle(page: HTMLElement): void {
 }
 
 function check(): void {
+    try {
+        syncCaptionButton();
+    } catch (e) {}
     const page = themeState.isEnabled ? fullscreenPage() : null;
     if (page !== watchedPage) {
         release();
@@ -219,4 +222,7 @@ export function stopFullscreenTools(): void {
     }
     release();
     document.getElementById(TOGGLE_ID)?.remove();
+    try {
+        syncCaptionButton();
+    } catch (e) {}
 }

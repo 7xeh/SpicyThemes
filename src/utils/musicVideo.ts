@@ -497,8 +497,8 @@ function currentTrackUri(): string | null {
 function uriToId(uri: string | null): string | null {
     if (!uri) return null;
     const parts = uri.split(':');
-    const id = parts[parts.length - 1];
-    return id || null;
+    if (parts.length !== 3 || parts[0] !== 'spotify' || parts[1] !== 'track') return null;
+    return parts[2] || null;
 }
 
 export function currentTrackId(): string | null {
@@ -2253,6 +2253,11 @@ function tick(ts: number): void {
     if (compactBlocked) return;
 
     if (!currentMeta || !activeSource) return;
+
+    if (currentId !== currentTrackId()) {
+        onSongChange();
+        return;
+    }
 
     if (ts - lastOfficialCheck > OFFICIAL_CHECK_MS) {
         lastOfficialCheck = ts;

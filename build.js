@@ -64,8 +64,11 @@ const formatMs = (ms) => (ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(2)}s`);
 
 const stampBuildHash = () => {
     if (!fs.existsSync(OUT_FILE)) return;
-    const code = fs.readFileSync(OUT_FILE, 'utf8');
-    if (!code.includes(BUILD_HASH_PLACEHOLDER)) return;
+    const code = fs.readFileSync(OUT_FILE, 'utf8').replace(/^[ \t]*\/\/ (?:src|node_modules)\/[^\r\n]*\r?\n/gm, '');
+    if (!code.includes(BUILD_HASH_PLACEHOLDER)) {
+        fs.writeFileSync(OUT_FILE, code);
+        return;
+    }
     const hash = crypto.createHash('sha256').update(code).digest('hex');
     fs.writeFileSync(OUT_FILE, code.split(BUILD_HASH_PLACEHOLDER).join(hash));
     console.log(`[Hash] Build hash: ${hash.substring(0, 12)}`);

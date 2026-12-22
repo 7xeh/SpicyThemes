@@ -160,16 +160,20 @@ function reserveEqRoom(els: HTMLElement[]): void {
             if (current !== 0) meta.style.paddingLeft = '';
             return;
         }
+        const inline = meta.style.paddingLeft;
+        if (inline) meta.style.paddingLeft = '';
         const metaRect = meta.getBoundingClientRect();
         const sr = song.getBoundingClientRect();
+        const basePad = parseFloat(getComputedStyle(meta).paddingLeft) || 0;
+        if (inline) meta.style.paddingLeft = inline;
         if (metaRect.width < 10 || metaRect.height < 10 || sr.width <= 0 || sr.height <= 0) {
             if (current !== 0) padded.push(meta);
             return;
         }
         const { u, wf, gap } = eqNaturalU(left, sr, metaRect);
         const needed = wf * u + gap + 2;
-        const intrinsic = sr.left - metaRect.left - current;
-        const target = intrinsic >= needed - 0.5 ? 0 : needed - intrinsic;
+        const intrinsic = sr.left - metaRect.left;
+        const target = intrinsic >= needed - 0.5 ? 0 : basePad + needed;
         if (target <= 0.5) {
             if (current !== 0) meta.style.paddingLeft = '';
             return;
