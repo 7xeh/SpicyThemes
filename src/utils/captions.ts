@@ -26,6 +26,56 @@ let current = new Set<HTMLElement>();
 let activePage: HTMLElement | null = null;
 let lastTick = 0;
 
+const BROWSE_IDLE_MS = 3000;
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+let browseUntil = 0;
+let browsePage: HTMLElement | null = null;
+
+function markBrowse(): void {
+    browseUntil = performance.now() + BROWSE_IDLE_MS;
+}
+
+function onBrowseWheel(e: WheelEvent): void {
+    if (e.ctrlKey || !e.deltaY) return;
+    if (!(e.target as Element | null)?.closest?.('.LyricsContainer')) return;
+    markBrowse();
+}
+
+function onBrowseTouch(e: TouchEvent): void {
+    if ((e.target as Element | null)?.closest?.('.LyricsContainer')) markBrowse();
+}
+
+function onBrowseKey(e: KeyboardEvent): void {
+    if (!SCROLL_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target as Element | null;
+    if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (target?.closest?.('.LyricsContainer')) markBrowse();
+}
+
+function onBrowseClick(e: MouseEvent): void {
+    if ((e.target as Element | null)?.closest?.('.ScrollToActive')) browseUntil = 0;
+}
+
+function hookBrowse(page: HTMLElement): void {
+    if (browsePage === page) return;
+    unhookBrowse();
+    browsePage = page;
+    page.addEventListener('wheel', onBrowseWheel, { capture: true, passive: true });
+    page.addEventListener('touchmove', onBrowseTouch, { capture: true, passive: true });
+    page.addEventListener('keydown', onBrowseKey, true);
+    page.addEventListener('click', onBrowseClick, true);
+}
+
+function unhookBrowse(): void {
+    if (!browsePage) return;
+    browsePage.removeEventListener('wheel', onBrowseWheel, true);
+    browsePage.removeEventListener('touchmove', onBrowseTouch, true);
+    browsePage.removeEventListener('keydown', onBrowseKey, true);
+    browsePage.removeEventListener('click', onBrowseClick, true);
+    browsePage = null;
+    browseUntil = 0;
+}
+
 function enterMs(): number {
     const t = themeState.activeTheme;
     if (t.captionAnimation === 'none') return 0;
@@ -325,6 +375,12 @@ export function refreshCaptions(possible: boolean): void {
     const page = on ? captionPage() : null;
     const scroll = page ? syncedScroll(page) : null;
     if (!page || !scroll) {
+        if (activePage || current.size || leaving.size) clearAll();
+        if (!page) unhookBrowse();
+        return;
+    }
+    hookBrowse(page);
+    if (performance.now() < browseUntil) {
         if (activePage || current.size || leaving.size) clearAll();
         return;
     }

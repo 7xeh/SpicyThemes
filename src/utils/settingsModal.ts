@@ -31,6 +31,7 @@ import { CoverChoice, CoverSource, currentCoverPalette, coverColorHex, registerC
 import { injectThemeStyles } from './themeEngine';
 import { buildVideoQualityPanel } from './videoQualityPanel';
 import { buildVideoListPanel } from './videoListPanel';
+import { buildCustomCanvasPanel } from './customCanvasPanel';
 import { setVideoAuto } from './videoMode';
 import { fullscreenHideCursor, setFullscreenHideCursor, fullscreenHideNowBar, setFullscreenHideNowBar, onFullscreenPrefsChange } from './fullscreenTools';
 import { saveBackgroundImage, pruneBackgroundImages, getCachedBackgroundUrl, getBackgroundImageUrl, getBackgroundImageInfo, bgImageSize, bgImageRepeat, bgImagePosition } from './backgroundImage';
@@ -126,6 +127,7 @@ const EQ_STYLE_OPTIONS = EQ_STYLES.map(s => ({ value: s.id, text: `${s.group} â€
 const VIDEO_QUALITY_SECTION = 'Video quality';
 const MUSIC_VIDEO_SECTION = 'Music video';
 const VIDEO_LIST_SECTION = 'Video list';
+const CANVAS_SECTION = 'Custom canvas';
 const FULLSCREEN_SECTION = 'Fullscreen';
 const ANIM_BG_SECTION = 'Animated background';
 
@@ -1445,6 +1447,7 @@ const CZ_SECTIONS: CzSectionDef[] = [
 
     { name: 'Colour tint', master: 'pageBgOverlay' },
     { name: 'Custom image', master: 'pageBgImageEnabled' },
+    { name: CANVAS_SECTION, label: 'Custom canvases', desc: 'Your own looping video or picture for any song. Stays on this device, never in a theme.' },
     { name: 'Animated background', master: 'animBgEnabled' },
     { name: 'Animated motion', desc: 'How fast it moves and how hard it reacts to the music.' },
     { name: 'Animated shape', desc: 'The geometry the chosen style draws with.' },
@@ -1527,6 +1530,7 @@ const CZ_CATEGORIES: CzCategory[] = [
         sections: [
             'Colour tint',
             'Custom image',
+            CANVAS_SECTION,
             ANIM_BG_SECTION,
             'Animated motion',
             'Animated shape',
@@ -1699,6 +1703,22 @@ function buildFullscreenSection(): { el: HTMLElement; body: HTMLElement } {
         czFields.push(handle);
         built.body.appendChild(handle.row);
     });
+    return built;
+}
+
+const CANVAS_DEF: FieldDef = {
+    id: 'pageBgImageEnabled',
+    label: 'Custom canvases',
+    type: 'toggle',
+    section: CANVAS_SECTION,
+    keywords: 'canvas custom canvas spotify canvas loop looping video clip gif picture image per song upload local',
+};
+
+function buildCanvasSection(): { el: HTMLElement; body: HTMLElement } {
+    const panel = buildCustomCanvasPanel();
+    czFields.push({ row: panel.root, def: CANVAS_DEF, sync: panel.sync, refreshReset: () => {} });
+    const built = buildSectionShell(CANVAS_SECTION, [], null);
+    built.body.appendChild(panel.root);
     return built;
 }
 
@@ -1900,6 +1920,7 @@ function buildCustomizeTab(): HTMLElement {
 
     sectionEls.set(VIDEO_QUALITY_SECTION, buildVideoQualitySection().el);
     sectionEls.set(VIDEO_LIST_SECTION, buildVideoListSection().el);
+    sectionEls.set(CANVAS_SECTION, buildCanvasSection().el);
     sectionEls.set(FULLSCREEN_SECTION, buildFullscreenSection().el);
 
     CZ_CATEGORIES.forEach(cat => {

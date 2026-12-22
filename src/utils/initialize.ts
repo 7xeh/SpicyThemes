@@ -12,6 +12,7 @@ import { initTubeAccess } from './tubeAccess';
 import { initVideoMode, themeMode } from './videoMode';
 import { ensureSurfaceStyles } from './surface';
 import { refreshFullscreenTools } from './fullscreenTools';
+import { pruneCustomCanvases } from './customCanvas';
 
 
 const INIT_STATE_KEY = '__spicyThemesInitState';
@@ -118,6 +119,8 @@ export async function initialize(): Promise<void> {
         wasSpicyLyricsOpen = true;
         onSpicyLyricsOpen();
     }
+
+    pruneCustomCanvases();
 
     try {
         const pip = (window as any).documentPictureInPicture;

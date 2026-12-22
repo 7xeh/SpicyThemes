@@ -9,6 +9,7 @@ import { ANIM_BG_LAYER_ID, ANIM_BG_SOLID_CLASS, updateAnimatedBackground, remove
 import { videoWanted, noteThemeModeApplied } from './videoMode';
 import { updateCoverVisualizer, stopCoverVisualizer, COVER_VIZ_ID } from './coverVisualizer';
 import { refreshCaptions, captionsPossible, captionVideoOverride, CAPTION_PAGE_CLASS, CAPTION_ATTR } from './captions';
+import { customCanvasCSS, startCustomCanvas, stopCustomCanvas } from './customCanvas';
 
 
 const STYLE_ID = 'spicy-themes-injected-styles';
@@ -1403,6 +1404,8 @@ ${ALL.map(b => `${b}:hover [data-index]:has(> .line)`).join(',\n')} {
     if (config.captionModeEnabled || captionVideoOverride() === true) {
         css.push(captionCSS(config));
     }
+
+    css.push(customCanvasCSS());
 
     if (config.bgGlowEnabled) {
         const bgGlowTargets = ALL.flatMap(b => [
@@ -3281,6 +3284,7 @@ export function injectThemeStyles(): void {
     updateBackgroundImage();
     updateAnimatedBackground();
     updateThemeCredit();
+    startCustomCanvas();
     const styled = themeState.activeTheme.lyricsStylingEnabled;
     const needSung = styled && themeState.activeTheme.blurSungWords;
     const needLive = styled && wordEffectTrigger(themeState.activeTheme) === 'word';
@@ -3312,6 +3316,7 @@ export function removeThemeStyles(): void {
     removeBackgroundImage();
     removeAnimatedBackground();
     removeThemeCredit();
+    stopCustomCanvas();
     stopSungWordTagger();
     stopLineTagLoop();
     noteThemeModeApplied();
@@ -5158,6 +5163,9 @@ const BASE_STYLES = `
     font-size: 12px;
     line-height: 1.45;
     color: var(--st-text-dim);
+}
+.st-modal-root .st-m-vq-sub.st-m-cc-error {
+    color: #ff6b6b;
 }
 .st-modal-root .st-m-vq-actions {
     display: flex;

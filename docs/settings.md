@@ -79,6 +79,19 @@ Every setting below lives in the **Customize** tab of the settings modal, groupe
 | Fit / Focus point | Fill, fit, stretch, or tile — and which part stays in view when the image is cropped. |
 | Blur / Dimming | Soften and darken the image so lyrics stay readable. |
 
+## Custom canvases
+
+Give any song your own looping video or picture. It plays behind the player the way Spotify Canvas does, with the same faded edge, docked player and soft glow across the page. Canvases are saved on this device only. They aren't part of any theme, so exports, shared themes and the marketplace never carry them.
+
+| Setting | What it does |
+|---|---|
+| Show custom canvases | Turns your canvases on or off everywhere, without deleting them. |
+| Use instead of Spotify Canvas | On by default. Your canvas replaces Spotify's on songs that have one. Off keeps Spotify's Canvas there and shows yours only on songs without one. |
+| Now playing | Choose, replace or remove the canvas for the song that's playing. Videos must be WebM (VP9 or VP8) or AV1, up to 80 MB, because Spotify can't play H.264 or HEVC. Images (PNG, JPG, GIF, WebP, AVIF) up to 25 MB work too, and animated GIF and WebP keep moving. |
+| Songs with a canvas | Every song you've given a canvas, with its size. Remove them one at a time, or all at once. |
+
+A music video from Spicy Themes still takes priority over a custom canvas while it plays. Like Spotify Canvas, the canvas shows only while the Now Playing bar is open, and not in compact or card views.
+
 ## Music video
 
 Videos play in **Video** mode, which you reach by clicking the palette button in the lyrics controls (Off → Theme → Video) when the track has one.

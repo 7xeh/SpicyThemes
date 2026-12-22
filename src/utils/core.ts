@@ -8,6 +8,7 @@ import { themeMode, nextThemeMode, cycleThemeMode, onThemeModeChange, ThemeMode 
 import { currentVideoVariants, chooseVideoVariant, onVideoVariantsChange, onVideoCreditChange, videoShowing, currentVideoHeldBack, VideoVariantInfo } from './musicVideo';
 import { openMenu, paintTone, MenuItem } from './surface';
 import { startFullscreenTools, stopFullscreenTools } from './fullscreenTools';
+import { stopCustomCanvas } from './customCanvas';
 import {
     videoListMode,
     videoBlocked,
@@ -296,6 +297,7 @@ export function onSpicyLyricsOpen(): void {
 export function onSpicyLyricsClose(): void {
     setViewingLyrics(false);
     stopFullscreenTools();
+    stopCustomCanvas();
     removeThemeButton();
     stopLineTagLoop();
     stopSungWordTagger();
